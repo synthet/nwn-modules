@@ -8,6 +8,12 @@
     "str_ref": 4294967295,
     "value": { "0": "A starter NWN:EE module." }
   },
+  "Mod_Area_list": {
+    "type": "list",
+    "value": [
+      { "__struct_id": 6, "Area_Name": { "type": "resref", "value": "start_area" } }
+    ]
+  },
   "Mod_Entry_Area":  { "type": "resref", "value": "start_area" },
   "Mod_Entry_Dir_X": { "type": "float",  "value": 1.0 },
   "Mod_Entry_Dir_Y": { "type": "float",  "value": 0.0 },
