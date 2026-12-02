@@ -52,7 +52,6 @@
     "value": { "0": "Guide" }
   },
   "FlatCRVal":        { "type": "byte", "value": 1 },
-  "ForceRenewDecayTime": { "type": "byte", "value": 0 },
   "GoodEvil":         { "type": "byte", "value": 50 },
   "HP":               { "type": "short","value": 8 },
   "Int":              { "type": "byte", "value": 10 },
@@ -78,7 +77,6 @@
   "OnHeartbeat":      { "type": "resref","value": "" },
   "OnMeleeAttacked":  { "type": "resref","value": "" },
   "OnPerception":     { "type": "resref","value": "" },
-  "OnPhysicalAttacked": { "type": "resref","value": "" },
   "OnRested":         { "type": "resref","value": "" },
   "OnSpawnIn":        { "type": "resref","value": "" },
   "OnSpellCastAt":    { "type": "resref","value": "" },
