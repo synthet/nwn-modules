@@ -70,6 +70,28 @@ jobs:
       - name: Run MCP server tests
         run: cd tools/mcp/nwn-project-mcp && npm test
 
+  build-nwn-mcp:
+    name: Build nwn-mcp server
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: cd tools/mcp/nwn-mcp && npm install
+
+      - name: Build
+        run: cd tools/mcp/nwn-mcp && npm run build
+
+      - name: Run tests
+        run: cd tools/mcp/nwn-mcp && npm test
+
   package:
     name: Pack module
     needs: validate

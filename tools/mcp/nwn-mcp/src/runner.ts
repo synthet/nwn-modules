@@ -15,7 +15,7 @@ export async function runCommand(command: string, args: string[], options: Optio
   try {
     const toolEnv = pathWithToolsBin();
     const r = await execa(command, args, { reject: false, all: false, env: { ...process.env, ...toolEnv, ...options.env }, ...options });
-    return { success: r.exitCode === 0, command, args, exitCode: r.exitCode, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
+    return { success: r.exitCode === 0, command, args, exitCode: r.exitCode, stdout: String(r.stdout ?? ''), stderr: String(r.stderr ?? '') };
   } catch (e) {
     const err = e as Error;
     return { success: false, command, args, stdout: '', stderr: '', error: err.message };
