@@ -1,7 +1,7 @@
 import { access, mkdir, readdir, readFile, stat, copyFile } from 'node:fs/promises';
 import path from 'node:path';
 import fg from 'fast-glob';
-import simpleGit from 'simple-git';
+import { simpleGit } from 'simple-git';
 import { z } from 'zod';
 import { NwnMcpConfig } from './config.js';
 import { resolveWorkspacePath, safeArgs, toRelative } from './safety.js';
@@ -34,8 +34,8 @@ export function createTools(config: NwnMcpConfig) {
     const gitignore = await readFile(path.join(root,'.gitignore'),'utf8').catch(()=> '');
     const gitignoreProblems = ['build','dist','*.mod','*.hak','*.tlk'].filter(x=>!gitignore.includes(x));
     const docsMissing = (await Promise.all(['docs/ATTRIBUTION.md','docs/BUILD.md'].map(async r=>[r,!(await exists(resolveWorkspacePath(root,r)))] as const))).filter(([,m])=>m).map(([r])=>r);
-    const tracked = await git.raw(['ls-files']);
-    const binaryTracked = tracked.split('\n').filter(f=>/\.(mod|hak|tlk|erf)$/i.test(f));
+    let binaryTracked: string[] = [];
+    try { const tracked = await git.raw(['ls-files']); binaryTracked = tracked.split('\n').filter((f:string)=>/\.(mod|hak|tlk|erf)$/i.test(f)); } catch { /* not a git repo */ }
     return { success: missing.length+gitignoreProblems.length+docsMissing.length+binaryTracked.length===0, missing, gitignoreProblems, docsMissing, binaryTracked };
   }
   function group(files:string[]) { const out: Record<string,string[]> = {scripts:[],dialogs:[],areas:[],creatures:[],items:[],assets:[],docs:[],other:[]}; for (const f of files) { if (/\.nss$/i.test(f)) out.scripts.push(f); else if (/dialogs|\.dlg\.json$/i.test(f)) out.dialogs.push(f); else if (/areas|\.(are|git|gic)\.json$/i.test(f)) out.areas.push(f); else if (/creatures|\.utc\.json$/i.test(f)) out.creatures.push(f); else if (/items|\.uti\.json$/i.test(f)) out.items.push(f); else if (/^(hak|external|art)|\.(2da|tga|dds|mdl|erf)$/i.test(f)) out.assets.push(f); else if (/^docs\//.test(f) || /README|DESIGN|CONTRIBUTING/.test(f)) out.docs.push(f); else out.other.push(f); } return out; }
@@ -45,7 +45,7 @@ export function createTools(config: NwnMcpConfig) {
   async function resourceLookup(input:z.infer<typeof schemas.lookup>) { const files = await fg([`**/${input.resref}*${input.type?'.'+input.type:''}*`],{cwd:root,ignore:['node_modules/**','build/**']}); return { success:true, matches: files }; }
   function parseDiagnostics(text:string) { return text.split('\n').map(l=>{ const m=l.match(/(.+?\.nss)[:(](\d+)[,:)]\s*(?:(\d+)[:,)]\s*)?(error|warning)?\s*:?\s*(.+)/i); return m?{file:m[1],line:Number(m[2]),column:m[3]?Number(m[3]):1,severity:(m[4]?.toLowerCase()==='warning'?'warning':'error'),message:m[5]}:null; }).filter(Boolean); }
   async function compile(input:z.infer<typeof schemas.compile>) { const sp = resolveWorkspacePath(root,input.scriptPath); const r = await runCommand(config.tools.nwscriptCompiler.command,safeArgs([sp]),{cwd:root}); return { ...r, diagnostics: parseDiagnostics(r.stderr+'\n'+r.stdout) }; }
-  async function compileAll(input:z.infer<typeof schemas.compileAll>) { let files = input.changedOnly ? (await git.status()).modified.filter(f=>/\.nss$/i.test(f)) : await fg([`${config.paths.scripts}/**/*.nss`],{cwd:root}); const results=[]; for (const f of files) results.push(await compile({scriptPath:f})); const diagnostics = results.flatMap(r=>r.diagnostics); return { success: results.every(r=>r.success), compiled: results.length, failed: results.filter(r=>!r.success).length, diagnostics }; }
+  async function compileAll(input:z.infer<typeof schemas.compileAll>) { let files: string[] = input.changedOnly ? (await git.status()).modified.filter((f:string)=>/\.nss$/i.test(f)) : await fg([`${config.paths.scripts}/**/*.nss`],{cwd:root}); const results: Array<Awaited<ReturnType<typeof compile>>> = []; for (const f of files) results.push(await compile({scriptPath:f})); const diagnostics = results.flatMap(r=>r.diagnostics); return { success: results.every(r=>r.success), compiled: results.length, failed: results.filter(r=>!r.success).length, diagnostics }; }
   async function findSymbol(input:z.infer<typeof schemas.findSymbol>) { const files = await fg([`${config.paths.scripts}/**/*.nss`],{cwd:root}); const matches: Array<{file:string;line:number;text:string}> = []; for (const f of files) { const lines=(await readFile(path.join(root,f),'utf8')).split('\n'); lines.forEach((line: string,i: number)=>{ if (line.includes(input.symbol)) matches.push({file:f,line:i+1,text:line.trim()}); }); } return { success:true, matches }; }
   async function docsSearch(input:z.infer<typeof schemas.search>) { const files = await fg([`${config.paths.docs}/**/*.{md,txt}`, 'README.md','DESIGN.md','CONTRIBUTING.md'],{cwd:root}); const q=input.query.toLowerCase(), matches: Array<{file:string;line:number;text:string}> = []; for (const f of files) { const lines=(await readFile(path.join(root,f),'utf8')).split('\n'); lines.forEach((line: string,i: number)=>{ if (line.toLowerCase().includes(q) && matches.length<input.limit) matches.push({file:f,line:i+1,text:line.trim()}); }); } return { success:true, matches }; }
   async function auroraLaunch(input:z.infer<typeof schemas.launch>) { if (!config.permissions.allowAuroraLaunch) return { success:false,error:'Aurora launch is disabled by permissions.allowAuroraLaunch.'}; const mp=resolveWorkspacePath(root,input.modulePath); return runCommand(config.tools.auroraToolset.command,safeArgs([mp]),{cwd:root,detached:true}); }

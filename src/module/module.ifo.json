@@ -8,6 +8,12 @@
     "str_ref": 4294967295,
     "value": { "0": "A starter NWN:EE module." }
   },
+  "Mod_Area_list": {
+    "type": "list",
+    "value": [
+      { "__struct_id": 6, "Area_Name": { "type": "resref", "value": "start_area" } }
+    ]
+  },
   "Mod_Entry_Area":  { "type": "resref", "value": "start_area" },
   "Mod_Entry_Dir_X": { "type": "float",  "value": 1.0 },
   "Mod_Entry_Dir_Y": { "type": "float",  "value": 0.0 },
@@ -43,8 +49,8 @@
   "Mod_OnPlrRest":        { "type": "resref", "value": "" },
   "Mod_OnPlrUnEqItm":     { "type": "resref", "value": "" },
   "Mod_OnSpawnBtnDn":     { "type": "resref", "value": "evt_on_respawn" },
-  "Mod_OnUnAcquirItem":   { "type": "resref", "value": "" },
-  "Mod_OnUserDefined":    { "type": "resref", "value": "" },
+  "Mod_OnUnAqreItem":     { "type": "resref", "value": "" },
+  "Mod_OnUsrDefined":     { "type": "resref", "value": "" },
   "Mod_StartMovie":       { "type": "cexostring", "value": "" },
   "Mod_Tag":              { "type": "cexostring", "value": "STARTER_MODULE" },
   "Mod_Version":          { "type": "dword", "value": 1 },
