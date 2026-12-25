@@ -1,4 +1,6 @@
-# NWN:EE Aurora Module Project
+<img src="assets/icon-256.png" width="96" height="96" alt="NWN Modules icon">
+
+# NWN Modules
 
 A Neverwinter Nights: Enhanced Edition module project managed with Nasher for reproducible, source-controlled builds. The Aurora Toolset is the authoring UI; Git and Nasher own the reviewable source and repeatable build process.
 
