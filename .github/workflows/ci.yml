@@ -102,13 +102,27 @@ jobs:
       - name: Check out
         uses: actions/checkout@v4
 
-      - name: Install Nim
-        uses: jiro4989/setup-nim-action@v2
-        with:
-          nim-version: stable
-
-      - name: Install Nasher
-        run: nimble install -y "nasher@${NASHER_VERSION}"
+      # Prebuilt releases from GitHub, so this job needs neither a Nim compiler
+      # nor nim-lang.org. Update a checksum together with its version.
+      - name: Install Nasher and neverwinter.nim
+        env:
+          NASHER_SHA256: "2bdbc47d3a049c4e5fb9551a99316f4d3d079adce4075ea9953485d2a03a0309"
+          NWN_TOOLS_SHA256: "f9cc2e50fbe6f750954d11b824434a92b12913cc0a3442e95dcc5eefd4ddc387"
+        run: |
+          bin="$RUNNER_TEMP/nwn-tools"
+          mkdir -p "$bin"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o nasher.tar.gz \
+            "https://github.com/squattingmonk/nasher/releases/download/${NASHER_VERSION}/nasher_linux.tar.gz"
+          curl -fsSL --retry 3 -o neverwinter.zip \
+            "https://github.com/niv/neverwinter.nim/releases/download/${NWN_TOOLS_VERSION}/neverwinter-x86_64-linux-gnu.zip"
+          echo "${NASHER_SHA256}  nasher.tar.gz" | sha256sum --check
+          echo "${NWN_TOOLS_SHA256}  neverwinter.zip" | sha256sum --check
+          tar -xzf nasher.tar.gz -C "$bin" nasher
+          unzip -q neverwinter.zip -d "$bin"
+          chmod +x "$bin"/nasher "$bin"/nwn_*
+          echo "$bin" >> "$GITHUB_PATH"
+          "$bin/nasher" --version
 
       - name: Build module and hak artifacts
         run: |
